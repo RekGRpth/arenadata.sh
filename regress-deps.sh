@@ -383,7 +383,9 @@ if [[ $JIT == on ]]; then
     PGOPT="$PGOPT -c optimizer_jit_above_cost=0"
   fi
 fi
-export PGOPTIONS="$PGOPT"
+# Append to any caller-provided PGOPTIONS instead of clobbering them
+# (e.g. gp_vectorized_execution=force from the calling shell).
+export PGOPTIONS="$PGOPT${PGOPTIONS:+ $PGOPTIONS}"
 psql -v ON_ERROR_STOP=0 <<'EOF'
 alter database templatedb with is_template=false;
 drop database if exists limitdb;
